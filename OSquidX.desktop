@@ -1,0 +1,13 @@
+#!/usr/bin/env xdg-open
+
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=OSquidX
+Comment=Squid proxy configuration hardening auditor (offline, read-only)
+Exec=OSquidX
+Icon=/usr/share/icons/Owl.png
+Terminal=true
+Categories=ONet;
+Keywords=OSquidX;owlsec;security;squid;proxy;http_access;ssl-bump;open-proxy;cachemgr;hardening;
+StartupNotify=true
