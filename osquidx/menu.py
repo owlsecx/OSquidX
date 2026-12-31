@@ -1,6 +1,7 @@
 
 
 from __future__ import annotations
+from .interactive import module_compare
 from .deps import sys, time
 from .constants import __website__
 from .interactive import module_about, module_audit_conf, module_audit_root, module_category_view, module_demo, module_explain, module_hardening_template, module_paste, module_rules, module_scan_local, module_settings
@@ -20,6 +21,7 @@ _MENU_ITEMS = [
     ("R",  C.MAGENTA, "Rule Catalogue",       "IDs, severity, CWE, ATT&CK"),
     ("E",  C.MAGENTA, "Explain Rule",         "details & remediation for one rule"),
     ("D",  C.BLUE,    "Self-Test Demo",       "weak vs hardened sets"),
+    ("C",  C.CYAN,    "Compare Reports",      "what is new, what was resolved"),
     ("S",  C.YELLOW,  "Settings",             "thresholds, filters, masking ..."),
     ("A",  C.YELLOW,  "About",                "version & scoring model"),
     ("X",  C.RED,     "Exit",                 ""),
@@ -35,7 +37,7 @@ _DISPATCH = {
     "R": module_rules,
     "E": module_explain,
     "D": module_demo,
-    "S": module_settings,
+    "C": module_compare, "S": module_settings,
     "A": module_about,
 }
 

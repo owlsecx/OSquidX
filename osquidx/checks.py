@@ -1,6 +1,7 @@
 
 
 from __future__ import annotations
+from .presence import path_exists, path_is_dir
 from .deps import Any, Dict, List, Optional, Path, Set, Tuple, os, re
 from .config import CONFIG
 from .knowledge import _IGNORED_DIRECTIVES, _OBSOLETE, _SENSITIVE_PORTS, _SINGLE_VALUED, _WORLD_DIRS
@@ -100,6 +101,8 @@ def check_access(c: SquidConf) -> List[Dict[str, Any]]:
     first_allow = _first_allow_idx(c)
     connect_acls = {n for n, e in c.acls.items() if e["type"] == "method" and
                     any(v.upper() == "CONNECT" for v in e["values"])}
+    if "CONNECT" not in c.acls:
+        connect_acls.add("CONNECT")         # predefined since Squid 4
     port_acls = set(c.acls_of_type("port"))
     guard_i, guard_acl, safe_i, safe_acl = -1, "", -1, ""
     for i, r in enumerate(ha):
@@ -161,7 +164,7 @@ def check_access(c: SquidConf) -> List[Dict[str, Any]]:
                 ff.append(F("OSQ-021", r.d))
     # ACL files
     for name, raw, real, d in c.acl_files:
-        if not real.exists():
+        if not path_exists(real):
             ff.append(F("OSQ-016", d, ev="acl " + name + " → " + raw + " (not found)"))
         elif _perms_on():
             if is_world_writable(real):
@@ -277,7 +280,7 @@ def _key_check(c: SquidConf, d: Directive, bump: bool) -> List[Dict[str, Any]]:
     cert = o.get("tls-cert") or o.get("cert") or ""
     key = o.get("tls-key") or o.get("key") or ""
     for label, path in (("cert", cert), ("key", key)):
-        if path and not c.ctx.real(path, base=c.path.parent).exists():
+        if path and not path_exists(c.ctx.real(path, base=c.path.parent)):
             ff.append(F("OSQ-068", d, ev=label + " " + path + " (not found)"))
     kpath = key
     if not kpath and cert:
@@ -288,7 +291,7 @@ def _key_check(c: SquidConf, d: Directive, bump: bool) -> List[Dict[str, Any]]:
             pass
     if kpath and _perms_on():
         real = c.ctx.real(kpath, base=c.path.parent)
-        if real.exists() and is_world_readable(real):
+        if path_exists(real) and is_world_readable(real):
             ff.append(F("OSQ-062" if bump else "OSQ-063", d, ev=kpath + " mode " + mode_str(real)))
     return ff
 
@@ -362,7 +365,7 @@ def check_tls(c: SquidConf) -> List[Dict[str, Any]]:
         db = opts.get("-s", "")
         if db:
             real = c.ctx.real(db, base=c.path.parent)
-            if not real.is_dir():
+            if not path_is_dir(real):
                 ff.append(F("OSQ-066", d, ev="-s " + db + " (not found)"))
             elif _perms_on():
                 if is_world_writable(real):
@@ -390,7 +393,7 @@ def check_tls(c: SquidConf) -> List[Dict[str, Any]]:
 def _secret_file_check(c: SquidConf, d: Directive, path: str, keytab: bool = False) -> List[Dict[str, Any]]:
     ff: List[Dict[str, Any]] = []
     real = c.ctx.real(path, base=c.path.parent)
-    if not real.exists():
+    if not path_exists(real):
         return [F("OSQ-074", d, ev=path + " (not found)")]
     if not _perms_on():
         return ff
@@ -589,7 +592,7 @@ def check_logging(c: SquidConf) -> List[Dict[str, Any]]:
     seen_dirs: Set[str] = set()
     for p in [x for x in access_paths + other if x and x != "/dev/null"]:
         real = c.ctx.real(p)
-        if not real.exists():
+        if not path_exists(real):
             continue
         if p in access_paths and is_world_readable(real):
             ff.append(F("OSQ-123", ev=p + " mode " + mode_str(real), file=c.ctx.display(real)))
@@ -606,7 +609,7 @@ def check_system(c: SquidConf) -> List[Dict[str, Any]]:
         if len(d.args) < 2 or not _perms_on():
             continue
         real = c.ctx.real(d.args[1])
-        if real.exists():
+        if path_exists(real):
             if is_world_writable(real):
                 ff.append(F("OSQ-130", d, ev=d.args[1] + " mode " + mode_str(real)))
             elif is_group_writable(real):

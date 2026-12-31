@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "osquidx"
-version = "1.0"
+version = "2.0.0"
 description = "Offline, read-only Squid proxy configuration hardening auditor — parses squid.conf with includes, evaluates http_access for open-proxy and SSRF exposure, reviews SSL-Bump, authentication, cache manager and peers, with masked secrets and TXT/MD/JSON/CSV/SARIF export"
 readme = "README.md"
 requires-python = ">=3.8"

@@ -1,6 +1,7 @@
 
 
 from __future__ import annotations
+from .presence import path_entries, path_is_dir, path_is_file
 from .deps import Dict, List, Optional, Path, Set, Tuple, os, re
 from .config import CONFIG
 
@@ -22,12 +23,12 @@ def discover(root: Path, limit: Optional[int] = None) -> Dict[str, List[Path]]:
     seen: Set[str] = set()
     for rel in _SQUID_DIRS:
         d = root / rel
-        if d.is_dir():
-            for p in sorted(d.iterdir()):
-                if p.is_file() and is_main_conf(p) and str(p) not in seen:
+        if path_is_dir(d):
+            for p in sorted(path_entries(d)):
+                if path_is_file(p) and is_main_conf(p) and str(p) not in seen:
                     seen.add(str(p)); found.append(p)
     etc = root / "etc"
-    if etc.is_dir():
+    if path_is_dir(etc):
         base_depth = len(etc.parts)
         for dp, dns, fns in os.walk(etc):
             if len(Path(dp).parts) - base_depth >= 3:
@@ -42,9 +43,9 @@ def discover(root: Path, limit: Optional[int] = None) -> Dict[str, List[Path]]:
     return {"squid": found[:limit]}
 
 def expand_input(p: Path) -> List[Path]:
-    if p.is_file():
+    if path_is_file(p):
         return [p]
-    mains = sorted(x for x in p.iterdir() if x.is_file() and is_main_conf(x))
+    mains = sorted(x for x in path_entries(p) if path_is_file(x) and is_main_conf(x))
     if mains:
         return mains
-    return sorted(x for x in p.iterdir() if x.is_file() and x.suffix == ".conf")
+    return sorted(x for x in path_entries(p) if path_is_file(x) and x.suffix == ".conf")

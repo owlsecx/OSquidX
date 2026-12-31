@@ -114,6 +114,7 @@ class SquidConf:
             pending = ""
             if not s or s.startswith("#"):
                 continue
+            s = re.sub(r"\s#.*$", "", s)       # a comment may follow the values
             toks = _TOKEN_RE.findall(s)
             name = toks[0].lower()
             args = toks[1:]

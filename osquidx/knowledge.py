@@ -18,7 +18,7 @@ _AUTH_ACL_TYPES: Set[str] = {"proxy_auth", "proxy_auth_regex", "ext_user", "ext_
 _DEST_ACL_TYPES: Set[str] = {"dstdomain", "dst", "dstdom_regex", "url_regex", "urlpath_regex",
                              "ssl::server_name", "ssl::server_name_regex", "dst_as", "server_cert_fingerprint"}
 _BUILTIN_ACLS: Dict[str, str] = {"all": "src", "manager": "url_regex", "localhost": "src",
-                                 "to_localhost": "dst", "to_linklocal": "dst"}
+                                 "to_localhost": "dst", "to_linklocal": "dst", "CONNECT": "method"}
 
 _SINGLE_VALUED: Set[str] = {
     "cache_effective_user", "cache_effective_group", "via", "forwarded_for", "httpd_suppress_version_string",

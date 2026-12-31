@@ -1,6 +1,7 @@
 
 
 from __future__ import annotations
+from .presence import path_is_dir
 from .deps import Any, Dict, List, Path, Set, Tuple, os, time
 from .checks import audit_squid, squid_summary
 from .constants import __version__
@@ -103,7 +104,7 @@ def audit_targets(targets: Dict[str, List[Path]], ctx: Ctx, group: bool = True) 
     reports: List[Dict[str, Any]] = []
     seen: Set[str] = set()
     for p in targets.get("squid", []):
-        for f in (expand_input(p) if p.is_dir() else [p]):
+        for f in (expand_input(p) if path_is_dir(p) else [p]):
             k = os.path.abspath(f)
             if k in seen:
                 continue
